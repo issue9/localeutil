@@ -5,7 +5,7 @@
 package serialize
 
 import (
-	"encoding/json"
+	"encoding/json/v2"
 	"encoding/xml"
 	"io/fs"
 	"testing"
@@ -37,6 +37,6 @@ func TestSaveFile(t *testing.T) {
 		},
 	}
 
-	a.NotError(SaveFile(f, "./testdata/json.out", json.Marshal, fs.ModePerm))
+	a.NotError(SaveFile(f, "./testdata/json.out", func(v any) ([]byte, error) { return json.Marshal(v) }, fs.ModePerm))
 	a.NotError(SaveFile(f, "./testdata/xml.out", xml.Marshal, fs.ModePerm))
 }
