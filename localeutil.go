@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2020-2024 caixw
+// SPDX-FileCopyrightText: 2020-2026 caixw
 //
 // SPDX-License-Identifier: MIT
 
@@ -23,7 +23,7 @@ func DetectUserLanguage() string { return syslocale.Get() }
 
 // DetectUserLanguageTag 检测当前用户的本地化信息
 //
-// 文档说明参考 [DetectUserLanguage]
+// 这仅是对 [DetectUserLanguage] 简单地调用了 [language.Parse]。
 func DetectUserLanguageTag() (language.Tag, error) {
 	return language.Parse(syslocale.Get())
 }

@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2020-2025 caixw
+// SPDX-FileCopyrightText: 2020-2026 caixw
 //
 // SPDX-License-Identifier: MIT
 
@@ -9,7 +9,6 @@ import (
 	"slices"
 	"strconv"
 
-	"github.com/issue9/sliceutil"
 	"golang.org/x/text/feature/plural"
 	"golang.org/x/text/language"
 	"golang.org/x/text/message/catalog"
@@ -65,12 +64,11 @@ type (
 //	-如果 l2 的 [Message.Key] 存在于 l，则覆盖 l 的项；
 //	-如果 l2 的 [Message.Key] 不存在于 l，则写入 l；
 func (l *File) Join(l2 *File) {
-	for index, m2 := range l2.Messages {
-		elem, found := sliceutil.At(l.Messages, func(m1 Message, _ int) bool { return m1.Key == m2.Key })
-		if !found {
-			l.Messages = append(l.Messages, m2)
+	for _, m2 := range l2.Messages {
+		if index := slices.IndexFunc(l.Messages, func(m1 Message) bool { return m1.Key == m2.Key }); index >= 0 {
+			l.Messages[index] = m2
 		} else {
-			l2.Messages[index] = elem
+			l.Messages = append(l.Messages, m2)
 		}
 	}
 }
@@ -87,7 +85,7 @@ func (l *File) Join(l2 *File) {
 // destFile 最终输出的文件名，该值仅在错误信息中；
 func (f *File) MergeTo(log LogFunc, dest *File, destFile string) {
 	// 删除只存在于 dest 而不存在于 l 的内容
-	dest.Messages = sliceutil.Delete(dest.Messages, func(dm Message, _ int) bool {
+	dest.Messages = slices.DeleteFunc(dest.Messages, func(dm Message) bool {
 		exist := slices.IndexFunc(f.Messages, func(sm Message) bool { return sm.Key == dm.Key }) >= 0
 		if !exist {
 			log(localeutil.Phrase("the key %s of %s not found, will be deleted", strconv.Quote(dm.Key), destFile))

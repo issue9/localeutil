@@ -5,6 +5,7 @@
 package message
 
 import (
+	"slices"
 	"testing"
 
 	"github.com/issue9/assert/v5"
@@ -27,7 +28,11 @@ func TestLanguage_Join(t *testing.T) {
 		Messages:  []Message{{Key: "l"}, {Key: "g", Message: Text{Msg: "l"}}},
 	}
 	l.Join(src)
-	a.Length(l.Messages, 3)
+	a.Length(l.Messages, 3).
+		True(slices.ContainsFunc(l.Messages, func(e Message) bool { return e.Key == "l" })).
+		True(slices.ContainsFunc(l.Messages, func(e Message) bool { return e.Key == "src" }))
+	gi := slices.IndexFunc(l.Messages, func(e Message) bool { return e.Key == "g" })
+	a.True(gi >= 0).Equal(l.Messages[gi].Message, Text{Msg: "src"})
 }
 
 func TestLanguage_MergeTo(t *testing.T) {

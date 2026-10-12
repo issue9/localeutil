@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2020-2024 caixw
+// SPDX-FileCopyrightText: 2020-2026 caixw
 //
 // SPDX-License-Identifier: MIT
 
@@ -32,6 +32,8 @@ var defaultWidthOptions = WidthOptions{
 //   - [width.EastAsianAmbiguous]: 1
 //
 // 对于 [width.EastAsianAmbiguous] 不同的字体可能有不同的设置。
+//
+// NOTE: 不要提供一个空的 map，否则任何字符串的宽度都将为 0。
 type WidthOptions map[width.Kind]int
 
 // DefaultWidthOptions 返回默认的配置项的副本
