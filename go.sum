@@ -1,4 +1,4 @@
-github.com/issue9/assert/v6 v6.0.0 h1:3VlVjQcu4J/xij6g9qjyLH4rX3TiK9Mc0qNEN/9E7L0=
-github.com/issue9/assert/v6 v6.0.0/go.mod h1:DQzNg34S8ymyEVzHtPpujoKJBLiyWLUhiWZ5PafcwFc=
-golang.org/x/text v0.43.0 h1:1QivrlhwAsnMOcqgOdl9my7s9OyZl8O5/UGUTJVXoWc=
-golang.org/x/text v0.43.0/go.mod h1:hbSIYA/amXcRXTFSZqh8tWHEoqRvvbKPJ2uz/KU+a+s=
+github.com/issue9/assert/v6 v6.0.1 h1:C63IEHCWTNOgdlp1/PmcyoH2Kpw6d8E6h2uhudgoNoo=
+github.com/issue9/assert/v6 v6.0.1/go.mod h1:DQzNg34S8ymyEVzHtPpujoKJBLiyWLUhiWZ5PafcwFc=
+golang.org/x/text v0.44.0 h1:YItdp/mQNGnsmrgpcdA5yQ3bnRxCfo/Tj/iByGW9GGo=
+golang.org/x/text v0.44.0/go.mod h1:S4FR1waQ9LbjQTls97SyRjDaUUVkaM+cXwwuG/G+MwY=
