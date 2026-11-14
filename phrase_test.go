@@ -37,19 +37,26 @@ func TestStringer(t *testing.T) {
 	twp := message.NewPrinter(language.TraditionalChinese, message.Catalog(message.DefaultCatalog))
 
 	// 转换为 StringPhrase
-	p := Phrase("k1")
-	a.Equal(p.LocaleString(cnp), "cn").
-		Equal(p.LocaleString(twp), "tw").
-		Equal(p.LocaleString(nil), "k1")
+	k1 := Phrase("k1")
+	a.Equal(k1.LocaleString(cnp), "cn").
+		Equal(k1.LocaleString(twp), "tw").
+		Equal(k1.LocaleString(nil), "k1")
 
 	// phrase
-	p = Phrase("k2 %s", p)
-	a.Equal(p.LocaleString(cnp), "cn cn").
-		Equal(p.LocaleString(twp), "tw tw").
-		Equal(p.LocaleString(nil), "k2 k1")
+	k2 := Phrase("k2 %s", k1)
+	a.Equal(k2.LocaleString(cnp), "cn cn").
+		Equal(k2.LocaleString(twp), "tw tw").
+		Equal(k2.LocaleString(nil), "k2 k1")
 
-	p = Phrase("not-exists")
-	a.Equal(p.LocaleString(twp), "not-exists")
+	// 嵌套
+	k3 := Phrase("k2 %s", k2)
+	a.Equal(k3.LocaleString(cnp), "cn cn cn").
+		Equal(k3.LocaleString(twp), "tw tw tw").
+		Equal(k3.LocaleString(nil), "k2 k2 k1")
+
+	kn := Phrase("not-exists")
+	a.Equal(kn.LocaleString(twp), "not-exists").
+		Equal(kn.LocaleString(nil), "not-exists")
 }
 
 func TestError(t *testing.T) {
@@ -93,48 +100,4 @@ func TestError(t *testing.T) {
 		False(errors.Is(Error("k2 %d", 1), Error("k2 %d", 1))). // 参数相同的非同一对象
 		False(errors.Is(Error("k2 %d", 1), Error("k2 %d", 2))).
 		False(errors.Is(Error("k1"), errors.New("k1")))
-
-	// errors.Is
-}
-
-func BenchmarkPhrase_LocaleString(b *testing.B) {
-	a := assert.New(b, false)
-
-	a.NotError(message.SetString(language.SimplifiedChinese, "k1", "cn")).
-		NotError(message.SetString(language.SimplifiedChinese, "k2", "cn %[1]s")).
-		NotError(message.SetString(language.SimplifiedChinese, "k3", "cn %[1]s")).
-		NotError(message.SetString(language.SimplifiedChinese, "k4", "cn %[1]s %[2]s %[3]s"))
-	cnp := message.NewPrinter(language.SimplifiedChinese, message.Catalog(message.DefaultCatalog))
-
-	p1 := Phrase("k1")
-	b.Run("0 Stringer", func(b *testing.B) {
-		b.ResetTimer()
-		for i := 0; i < b.N; i++ {
-			a.Equal(p1.LocaleString(cnp), "cn")
-		}
-	})
-
-	p2 := Phrase("k2", p1)
-	b.Run("1 Stringer", func(b *testing.B) {
-		b.ResetTimer()
-		for i := 0; i < b.N; i++ {
-			a.Equal(p2.LocaleString(cnp), "cn cn")
-		}
-	})
-
-	p3 := Phrase("k3", p2)
-	b.Run("2 Stringer", func(b *testing.B) {
-		b.ResetTimer()
-		for i := 0; i < b.N; i++ {
-			a.Equal(p3.LocaleString(cnp), "cn cn cn")
-		}
-	})
-
-	p4 := Phrase("k4", p1, p1, p1)
-	b.Run("3 Stringer", func(b *testing.B) {
-		b.ResetTimer()
-		for i := 0; i < b.N; i++ {
-			a.Equal(p4.LocaleString(cnp), "cn cn cn cn")
-		}
-	})
 }

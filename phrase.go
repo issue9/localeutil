@@ -69,10 +69,6 @@ func Error(key string, val ...any) error {
 }
 
 func (p phrase) LocaleString(printer *Printer) string {
-	if printer == nil {
-		return fmt.Sprintf(p.key, p.values...)
-	}
-
 	values := make([]any, 0, len(p.values))
 	for _, value := range p.values {
 		if ls, ok := value.(Stringer); ok {
@@ -81,6 +77,9 @@ func (p phrase) LocaleString(printer *Printer) string {
 		values = append(values, value)
 	}
 
+	if printer == nil {
+		return fmt.Sprintf(p.key, values...)
+	}
 	return printer.Sprintf(p.key, values...)
 }
 
