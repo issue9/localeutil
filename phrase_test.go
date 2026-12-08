@@ -19,12 +19,21 @@ var (
 	_ Stringer = &phrase{}
 	_ Stringer = StringPhrase("123")
 
+	_ Appender = phrase{}
+	_ Appender = StringPhrase("123")
+
 	_ error    = &phraseError{}
 	_ Stringer = &phraseError{}
+	_ Appender = &phraseError{}
 
 	_ error    = &stringError{}
 	_ Stringer = &stringError{}
+	_ Appender = &stringError{}
 )
+
+type testStringer string
+
+func (s testStringer) LocaleString(*Printer) string { return string(s) }
 
 func TestStringer(t *testing.T) {
 	a := assert.New(t, false)
@@ -57,6 +66,31 @@ func TestStringer(t *testing.T) {
 	kn := Phrase("not-exists")
 	a.Equal(kn.LocaleString(twp), "not-exists").
 		Equal(kn.LocaleString(nil), "not-exists")
+}
+
+func TestAppend(t *testing.T) {
+	a := assert.New(t, false)
+
+	a.NotError(message.SetString(language.SimplifiedChinese, "append-k1", "简体")).
+		NotError(message.SetString(language.SimplifiedChinese, "append-k2 %s", "简体 %[1]s"))
+	cnp := message.NewPrinter(language.SimplifiedChinese, message.Catalog(message.DefaultCatalog))
+
+	a.Equal(string(StringPhrase("plain").Append([]byte("prefix "), nil)), "prefix plain").
+		Equal(string(StringPhrase("append-k1").Append(nil, cnp)), "简体")
+
+	p := Phrase("append-k2 %s", Phrase("append-k1"))
+	a.Equal(string(p.Append([]byte("prefix "), nil)), "prefix append-k2 append-k1").
+		Equal(string(p.Append([]byte("prefix "), cnp)), "prefix 简体 简体")
+
+	a.Equal(string(Appendf([]byte("prefix "), nil, "%s %d", Phrase("plain"), 3)), "prefix plain 3").
+		Equal(string(Appendf([]byte("prefix "), cnp, "append-k2 %s", Phrase("append-k1"))), "prefix 简体 简体")
+
+	a.Equal(string(Append(nil, []byte("prefix "), p)), "prefix append-k2 append-k1").
+		Equal(string(Append(cnp, []byte("prefix "), p)), "prefix 简体 简体").
+		Equal(string(Append(cnp, []byte("prefix "), testStringer("plain"))), "prefix plain")
+
+	a.Equal(string(Append(cnp, []byte("prefix "), Error("append-k1").(Stringer))), "prefix 简体").
+		Equal(string(Append(cnp, []byte("prefix "), Error("append-k2 %s", Error("append-k1")).(Stringer))), "prefix 简体 简体")
 }
 
 func TestError(t *testing.T) {
